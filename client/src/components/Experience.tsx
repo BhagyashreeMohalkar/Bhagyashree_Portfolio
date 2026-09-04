@@ -6,7 +6,7 @@ const experiences = [
   id: 0,
   title: "Research Intern",
   company: "Bhabha Atomic Research Centre, Mumbai (Onsite) · Internship",
-  period: "April 2026 – Present",
+  period: "April 2026 – July 2026",
   description: [
     "Developing a scalable authentication and login system using Python and FastAPI for research-oriented applications.",
     "Working on backend architecture, API integration, and secure user management to support scalable project development.",
@@ -32,7 +32,7 @@ const experiences = [
     id: 2,
     title: "President — Student Alumni Relations Cell (SARC)",
     company: "Sanjivani College of Engineering",
-    period: "Aug 2025 – Present",
+    period: "Aug 2025 – May 2026",
     description: [
       "Leading alumni–student engagement initiatives and mentorship programs.",
       "Organizing networking sessions and alumni interaction events.",
@@ -44,7 +44,7 @@ const experiences = [
     id: 3,
     title: "Training & Placement Student Coordinator",
     company: "Central Training & Placement Cell, Sanjivani College of Engineering",
-    period: "Aug 2024 – Present",
+    period: "Aug 2024 – May 2026",
     description: [
       "Established connections with 50+ industry professionals and alumni for student mentorship.",
       "Coordinated placement training, workshops, and industry-led sessions.",
