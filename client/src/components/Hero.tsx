@@ -301,7 +301,7 @@ export default function Hero() {
             whileHover={{ y: -5 }}
             onClick={() =>
               window.open(
-                "https://drive.google.com/uc?export=download&id=1natTmSV7BQY2Jl6qI1qoPZU12qWuh89g",
+                "https://drive.google.com/file/d/1TSP3mSqQ2rB1jOP37YV4LH-j7gG5sR4D/view?usp=sharing",
                 "_blank",
                 "noopener,noreferrer"
               )
