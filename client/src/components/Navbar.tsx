@@ -1,156 +1,181 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import {
-  Home,
-  User,
-  Briefcase,
-  Code,
-  FolderGit2,
-  Award,
-  Trophy,
-  Mail,
-  Menu,
-  X,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { Menu, Moon, Sun, X } from "lucide-react";
 
-const navItems = [
-  { name: "Home", href: "#home", icon: Home },
-  { name: "About", href: "#about", icon: User },
-  { name: "Experience", href: "#experience", icon: Briefcase },
-  { name: "Skills", href: "#skills", icon: Code },
-  { name: "Projects", href: "#projects", icon: FolderGit2 },
-  { name: "Patent", href: "#patent", icon: Award },
-  { name: "Certifications", href: "#certifications", icon: Trophy },
-  { name: "Contact", href: "#contact", icon: Mail },
+const links = [
+  "Home",
+  "About",
+  "Experience",
+  "Skills",
+  "Projects",
+  "Achievements",
+  "Certifications",
+  "Contact",
 ];
 
 export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const [scrolled, setScrolled] = useState(false);
+  const reduceMotion = useReducedMotion();
 
-  // Mobile menu state
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Simple scroll spy
-      const sections = navItems.map(item => item.name.toLowerCase());
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top >= 0 && rect.top <= 300) {
-            setActiveSection(section);
-          }
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const enabled = localStorage.getItem("theme") === "dark";
+    setDark(enabled);
+    document.documentElement.classList.toggle("dark", enabled);
   }, []);
 
-  const scrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setActiveSection(id);
-    }
+  useEffect(() => {
+    const ids = links.map((l) => l.toLowerCase());
+    const updateActive = () => {
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 130) {
+          current = id;
+        }
+      }
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        current = "contact";
+      }
+      setActiveSection(current);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    return () => window.removeEventListener("scroll", updateActive);
+  }, []);
+
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
   };
 
+  const href = (link: string) => `#${link.toLowerCase()}`;
+
   return (
-  <>
-    {/* Desktop Navbar */}
-    <motion.div
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="hidden md:flex fixed top-6 inset-x-0 justify-center z-50 pointer-events-none"
-    >
-      <nav
-        className={cn(
-          "pointer-events-auto flex items-center gap-1 p-1.5 rounded-full transition-all duration-300",
-          scrolled
-            ? "glass-nav shadow-lg shadow-primary/10"
-            : "bg-transparent"
-        )}
+    <>
+      <header
+        className="fixed inset-x-0 top-0 z-50 border-b shadow-[0_4px_20px_rgba(15,42,67,0.04)]"
+        style={{
+          background: "color-mix(in srgb, var(--bg) 90%, transparent)",
+          backdropFilter: "blur(14px)",
+        }}
       >
-        {navItems.map((item) => {
-          const isActive = activeSection === item.name.toLowerCase();
-          const Icon = item.icon;
+        <div className="site-container flex min-h-16 items-center justify-between gap-4">
+          <a
+            href="#home"
+            className="font-display text-lg font-extrabold tracking-tight"
+          >
+            Bhagyashree<span style={{ color: "var(--primary)" }}>.dev</span>
+          </a>
 
-          return (
+          <nav className="hidden items-center gap-4 xl:gap-6 lg:flex">
+            {links.map((link) => {
+              const id = link.toLowerCase();
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={link}
+                  href={href(link)}
+                  className="nav-link relative py-1"
+                  style={{ color: isActive ? "var(--primary)" : undefined }}
+                >
+                  {link}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-indicator"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full"
+                      style={{ background: "var(--primary)" }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
             <button
-              key={item.name}
-              onClick={() => scrollTo(item.name.toLowerCase())}
-              className={cn(
-                "relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 flex items-center gap-2",
-                isActive
-                  ? "text-white"
-                  : "text-muted-foreground hover:text-white"
-              )}
+              aria-label="Toggle color theme"
+              onClick={toggle}
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-md border bg-[var(--surface)]"
             >
-              {isActive && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 bg-primary/20 rounded-full -z-10"
-                />
-              )}
-
-              <Icon
-                size={16}
-                className={isActive ? "text-primary" : ""}
-              />
-
-              <span className="hidden lg:inline">{item.name}</span>
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
-          );
-        })}
-      </nav>
-    </motion.div>
-
-    {/* Mobile Hamburger */}
-    <div className="md:hidden fixed top-4 right-4 z-50">
-      <button
-        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="p-3 rounded-xl glass-nav"
-      >
-        {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
-    </div>
-
-    {/* Mobile Menu */}
-    {mobileMenuOpen && (
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="md:hidden fixed top-20 left-4 right-4 z-40 rounded-2xl glass-nav p-4"
-      >
-        <div className="flex flex-col gap-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.name}
-                onClick={() => {
-                  scrollTo(item.name.toLowerCase());
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-primary/10"
-              >
-                <Icon size={18} />
-                <span>{item.name}</span>
-              </button>
-            );
-          })}
+            <a
+              href="https://drive.google.com/file/d/1TSP3mSqQ2rB1jOP37YV4LH-j7gG5sR4D/view?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
+              className="button-primary hidden sm:inline-flex"
+            >
+              Resume
+            </a>
+            <button
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-md border bg-[var(--surface)] lg:hidden"
+            >
+              {open ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
         </div>
-      </motion.div>
-    )}
-  </>
-);
-  
-} 
+
+        {open && (
+          <nav className="site-container flex flex-col gap-3 border-t py-5 lg:hidden">
+            {links.map((link) => {
+              const id = link.toLowerCase();
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={link}
+                  onClick={() => setOpen(false)}
+                  className="nav-link py-1"
+                  href={href(link)}
+                  style={{ color: isActive ? "var(--primary)" : undefined }}
+                >
+                  {link}
+                </a>
+              );
+            })}
+            <a
+              onClick={() => setOpen(false)}
+              href="https://drive.google.com/file/d/1TSP3mSqQ2rB1jOP37YV4LH-j7gG5sR4D/view?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
+              className="button-primary mt-2 sm:hidden"
+            >
+              Resume
+            </a>
+          </nav>
+        )}
+
+        {/* Top scroll progress indicator */}
+        {!reduceMotion && (
+          <motion.span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-[2px] origin-left"
+            style={{ background: "var(--primary)", scaleX }}
+          />
+        )}
+      </header>
+      <div aria-hidden="true" className="h-16" />
+    </>
+  );
+}
