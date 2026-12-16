@@ -120,7 +120,7 @@ export default function Navbar() {
               {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <a
-              href="https://drive.google.com/file/d/1TSP3mSqQ2rB1jOP37YV4LH-j7gG5sR4D/view?usp=sharing"
+              href="https://drive.google.com/file/d/10LTEGrKTiLvJ72gHW2AUhXgaYhalI3De/view?usp=sharing"
               target="_blank"
               rel="noreferrer"
               className="button-primary hidden sm:inline-flex"
@@ -156,7 +156,7 @@ export default function Navbar() {
             })}
             <a
               onClick={() => setOpen(false)}
-              href="https://drive.google.com/file/d/1TSP3mSqQ2rB1jOP37YV4LH-j7gG5sR4D/view?usp=sharing"
+              href="https://drive.google.com/file/d/10LTEGrKTiLvJ72gHW2AUhXgaYhalI3De/view?usp=sharing"
               target="_blank"
               rel="noreferrer"
               className="button-primary mt-2 sm:hidden"
